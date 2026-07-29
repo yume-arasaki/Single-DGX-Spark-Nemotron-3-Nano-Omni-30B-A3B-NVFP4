@@ -1,0 +1,35 @@
+# Nemotron Omni serve configuration reference
+# This is NOT loaded by vLLM — it documents the serve parameters.
+# The actual serve command is in scripts/serve.sh
+
+model: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-NVFP4
+served_model_name: nemotron-omni
+port: 8001
+
+# vLLM parameters
+tensor_parallel_size: 1
+max_model_len: 131072
+kv_cache_memory_bytes: 3221225472  # 3 GiB
+max_num_seqs: 4
+max_num_batched_tokens: 4096
+
+# Multimodal limits per prompt
+limit_mm_per_prompt:
+  image: 4
+  video: 1
+  audio: 4
+
+# Required flags
+trust_remote_code: true
+# Do NOT set enforce_eager — CUDA graphs give 85% speedup
+
+# Environment variables
+env:
+  VLLM_USE_DEEP_GEMM: "0"
+  TORCHINDUCTOR_COMPILE_THREADS: "2"
+  MAX_JOBS: "4"
+
+# Dependencies
+pip_dependencies:
+  - ninja        # FlashInfer JIT compilation
+  - "vllm[audio]"  # Audio input support (av, soundfile, soxr, scipy)
